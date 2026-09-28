@@ -1,23 +1,40 @@
 package com.lasya.contextmonitor
 
+import android.health.connect.datatypes.HeartRateRecord
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MeasureActivity : AppCompatActivity() {
 
     //here we update the views from several functions
     private lateinit var tvRespRate: TextView
     private lateinit var tvStatus: TextView
+    private lateinit var tvHeartRate: TextView
+    private lateinit var btnHeartVideo: Button
 
     //null means not measured yet
     // the measured result is sent to activity 2 later
     private var respiratoryRate: Int? = null
+    private var heartRate: Int? = null
 
+
+    //
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri ->
+        if (uri != null){
+            measureHeartRateFromVideo(uri)
+        } else {
+            tvStatus.text = "Status: No video selected"
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -32,7 +49,9 @@ class MeasureActivity : AppCompatActivity() {
 
         //connect kotlin variables to the views in activity_measure.xml
         tvRespRate = findViewById(R.id.tvRespRate)
+        tvHeartRate = findViewById(R.id.tvHeartRate)
         tvStatus = findViewById(R.id.tvStatus)
+        btnHeartVideo = findViewById(R.id.btnHeartVideo)
         val btnRespCsv = findViewById<Button>(R.id.btnRespCsv)
 
         //use sample csv data button
@@ -40,6 +59,29 @@ class MeasureActivity : AppCompatActivity() {
             measureRespiratoryRateFromCsv()
         }
 
+        btnHeartVideo.setOnClickListener {
+            pickVideo.launch(arrayOf("video/*"))
+        }
+
+    }
+
+    private fun measureHeartRateFromVideo(uri: Uri) {
+        btnHeartVideo.isEnabled = false
+        tvHeartRate.text = "Heart rate -- bpm"
+        tvStatus.text = "Status: Processing video... this can take 3-4 minutes"
+
+        lifecycleScope.launch {
+            try {
+                val rate = heartRateCalculator(uri, contentResolver)
+                heartRate = rate
+                tvHeartRate.text = "Heart rate: $rate bpm"
+                tvStatus.text = "Status: Heart rate measured"
+            } catch (e: Exception) {
+                tvStatus.text = "Status: Could not process video - ${e.message}"
+            } finally {
+                btnHeartVideo.isEnabled = true
+            }
+        }
     }
 
     private fun readCsv(fileName: String): MutableList<Float>{
