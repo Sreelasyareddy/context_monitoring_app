@@ -1,31 +1,48 @@
 package com.lasya.contextmonitor
 
-import android.health.connect.datatypes.HeartRateRecord
+import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MeasureActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_HEART_RATE = "heart_rate"
+        const val EXTRA_RESP_RATE = "respiratory_rate"
+        const val MEASURE_SECONDS = 45
+    }
     //here we update the views from several functions
     private lateinit var tvRespRate: TextView
     private lateinit var tvStatus: TextView
     private lateinit var tvHeartRate: TextView
     private lateinit var btnHeartVideo: Button
+    private lateinit var btnRespSensor: Button
 
     //null means not measured yet
     // the measured result is sent to activity 2 later
     private var respiratoryRate: Int? = null
     private var heartRate: Int? = null
 
+    private lateinit var sensorManager: SensorManager
+    private var accelListener: SensorEventListener? = null
+    private val accelX = mutableListOf<Float>()
+    private val accelY = mutableListOf<Float>()
+    private val accelZ = mutableListOf<Float>()
 
     //
     private val pickVideo = registerForActivityResult(ActivityResultContracts.OpenDocument()){ uri ->
@@ -47,12 +64,17 @@ class MeasureActivity : AppCompatActivity() {
             insets
         }
 
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+
         //connect kotlin variables to the views in activity_measure.xml
         tvRespRate = findViewById(R.id.tvRespRate)
         tvHeartRate = findViewById(R.id.tvHeartRate)
         tvStatus = findViewById(R.id.tvStatus)
         btnHeartVideo = findViewById(R.id.btnHeartVideo)
         val btnRespCsv = findViewById<Button>(R.id.btnRespCsv)
+        btnRespSensor = findViewById(R.id.btnRespSensor)
+        val btnNext = findViewById<Button>(R.id.btnNext)
+
 
         //use sample csv data button
         btnRespCsv.setOnClickListener {
@@ -61,6 +83,13 @@ class MeasureActivity : AppCompatActivity() {
 
         btnHeartVideo.setOnClickListener {
             pickVideo.launch(arrayOf("video/*"))
+        }
+
+        btnRespSensor.setOnClickListener {
+            measureRespiratoryRateWithSensor()
+        }
+        btnNext.setOnClickListener {
+            goToSymptoms()
         }
 
     }
@@ -111,5 +140,72 @@ class MeasureActivity : AppCompatActivity() {
             tvStatus.text = "Status: Could not read CSV files - ${e.message}"
         }
 
+    }
+
+    private fun measureRespiratoryRateWithSensor() {
+        val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (accelerometer == null){
+            tvStatus.text = "status: This device has no accelerometer"
+            return
+        }
+        accelX.clear()
+        accelY.clear()
+        accelZ.clear()
+
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                accelX.add(event.values[0])
+                accelY.add(event.values[1])
+                accelZ.add(event.values[2])
+
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+
+            }
+        }
+        accelListener = listener
+        sensorManager.registerListener(listener, accelerometer, SensorManager.SENSOR_DELAY_NORMAL)
+
+        btnRespSensor.isEnabled = false
+        tvRespRate.text = "Respiartory rate: -- breaths/min"
+
+        // 45 seconds countdown part recording on screen
+
+        lifecycleScope.launch {
+            for(secondsLeft in MEASURE_SECONDS downTo 1) {
+                tvStatus.text = "Status: Recording BREATHING... $secondsLeft s left (${accelX.size} samples)"
+                delay(1000)
+            }
+
+            sensorManager.unregisterListener(listener)
+            accelListener = null
+
+            val rate = respiratoryRateCalculator(accelX, accelY,accelZ)
+            respiratoryRate = rate
+            tvRespRate.text = "Respiratory rate: $rate breaths/min"
+            tvStatus.text = "Status: Measured from ${accelX.size} accelerometer samples"
+            btnRespSensor.isEnabled = true
+        }
+    }
+
+    private fun goToSymptoms() {
+        if (heartRate == null || respiratoryRate == null) {
+            Toast.makeText(
+                this,
+                "Please measure heart rate and respiratory rate first",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val intent = Intent(this, SymptomsActivity::class.java)
+        intent.putExtra(EXTRA_HEART_RATE, heartRate)
+        intent.putExtra(EXTRA_RESP_RATE, respiratoryRate)
+        startActivity(intent)
+    }
+
+    override fun onDestroy() {
+        accelListener?.let { sensorManager.unregisterListener(it) }
+        super.onDestroy()
     }
 }
