@@ -81,6 +81,7 @@ class SymptomsActivity : AppCompatActivity() {
 
         // 6. upload your symptoms and save to the database
         btnUpload.setOnClickListener {
+            btnUpload.isEnabled = false
             uploadSymptoms()
         }
 

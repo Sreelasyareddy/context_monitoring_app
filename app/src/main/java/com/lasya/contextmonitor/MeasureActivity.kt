@@ -102,9 +102,13 @@ class MeasureActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val rate = heartRateCalculator(uri, contentResolver)
-                heartRate = rate
-                tvHeartRate.text = "Heart rate: $rate bpm"
-                tvStatus.text = "Status: Heart rate measured"
+                if (rate >0) {
+                    heartRate = rate
+                    tvHeartRate.text = "Heart rate: $rate bpm"
+                    tvStatus.text = "Status: Heart rate measured"
+                } else {
+                    tvStatus.text = "Status: could not detect a heart rate from this video. Try another video."
+                }
             } catch (e: Exception) {
                 tvStatus.text = "Status: Could not process video - ${e.message}"
             } finally {
