@@ -5,9 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-
- // The app's local Room database.
-
+// Local Room database (health_monitor.db), shared as a single instance across the app
+// reference used: https://developer.android.com/training/data-storage/room
 @Database(entities = [HealthRecord::class], version = 1, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
@@ -17,7 +16,7 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        //Returns the one shared database instance
+        // Returns the shared database instance, creating it on the first use
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(

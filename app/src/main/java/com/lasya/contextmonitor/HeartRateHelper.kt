@@ -1,7 +1,10 @@
 package com.lasya.contextmonitor
 
-// Helper code provided by CSE 535 course staff
-
+// Helper code is provided by course staff
+// https://gist.github.com/animeshsingh75/f653f29a58e25bdde06cd01927cf06f3
+// Algorithm are unchanged and Modified to open the video through its Uri
+// Read the picked file via its URI, since the MediaStore DATA path is null on Android 10+, return 0 when too few frames are read
+// reference used: https://developer.android.com/training/data-storage/shared/documents-files
 
 import android.content.ContentResolver
 import android.graphics.Bitmap
@@ -17,13 +20,13 @@ suspend fun heartRateCalculator(uri: Uri, contentResolver: ContentResolver): Int
     return withContext(Dispatchers.IO) {
         val result: Int
 
-
         val retriever = MediaMetadataRetriever()
         val frameList = ArrayList<Bitmap>()
         try {
-           contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
-               retriever.setDataSource(pfd.fileDescriptor)
-           }
+            // Open via file descriptor: the original MediaStore DATA path is null for picked files on Android 10+
+            contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                retriever.setDataSource(pfd.fileDescriptor)
+            }
             val duration =
                 retriever.extractMetadata(
                     MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT
@@ -39,6 +42,7 @@ suspend fun heartRateCalculator(uri: Uri, contentResolver: ContentResolver): Int
             Log.d("MediaPath", "convertMediaUriToPath: ${e.stackTrace} ")
         } finally {
             retriever.release()
+            // Too few frames to compute a rate: return 0 instead of crashing on an empty list
             if (frameList.size < 8) {
                 result = 0
             } else {

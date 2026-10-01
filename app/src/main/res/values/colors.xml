@@ -2,4 +2,15 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- App palette: change these hex codes to re-color the whole app -->
+    <color name="teal_primary">#00796B</color>
+    <color name="teal_dark">#004D40</color>
+    <color name="teal_light">#B2DFDB</color>
+    <color name="app_background">#F4F7F7</color>
+    <color name="text_primary">#1F2933</color>
+    <color name="text_secondary">#5F6B76</color>
+    <color name="delete_red">#C62828</color>
+    <color name="star_color">#FFB300</color>
+    <color name="star_empty">#D0D5DA</color>
 </resources>

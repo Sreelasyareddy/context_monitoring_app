@@ -4,6 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+// table: one row per check-up is heart rate + respiratory rate + 10 symptom ratings
+// written with help of claude syntax
+// reference used: https://developer.android.com/training/data-storage/room
 @Entity(tableName = "health_records")
 data class HealthRecord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -13,7 +16,7 @@ data class HealthRecord(
     @ColumnInfo(name = "heart_rate") val heartRate: Int,
     @ColumnInfo(name = "respiratory_rate") val respiratoryRate: Int,
 
-    // Symptoms (from Activity 2)
+    // Symptoms (from Activity 2): 0-5 rating, 0 when not reported
     @ColumnInfo(name = "nausea") val nausea: Int = 0,
     @ColumnInfo(name = "headache") val headache: Int = 0,
     @ColumnInfo(name = "diarrhea") val diarrhea: Int = 0,

@@ -1,6 +1,7 @@
 package com.lasya.contextmonitor
 
-// Helper code provided by CSE 535 course staff
+// Helper code provided by course staff
+// https://gist.github.com/animeshsingh75/a3ff91839f6fc929f2d4be8963b6bdb3
 
 import kotlin.math.abs
 import kotlin.math.pow
