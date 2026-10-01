@@ -4,6 +4,7 @@ package com.lasya.contextmonitor
 // https://gist.github.com/animeshsingh75/f653f29a58e25bdde06cd01927cf06f3
 // Algorithm are unchanged and Modified to open the video through its Uri
 // Read the picked file via its URI, since the MediaStore DATA path is null on Android 10+, return 0 when too few frames are read
+// Generative AI Used: Claude (Anthropic, September 2026) - helped with the Kotlin syntax for opening the Uri with a file descriptor (logic is my own)
 // reference used: https://developer.android.com/training/data-storage/shared/documents-files
 
 import android.content.ContentResolver

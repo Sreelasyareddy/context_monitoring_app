@@ -6,7 +6,9 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 // Local Room database (health_monitor.db), shared as a single instance across the app
+// Room syntax written with help from Claude - see the note in HealthRecord.kt
 // reference used: https://developer.android.com/training/data-storage/room
+
 @Database(entities = [HealthRecord::class], version = 1, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 

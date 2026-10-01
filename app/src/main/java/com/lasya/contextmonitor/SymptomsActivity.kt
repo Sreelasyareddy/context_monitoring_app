@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
 // Activity 2: collects 10 symptom ratings (0-5) and save them with the vital signs
+// Generative AI Used: Claude (Anthropic, September 2026) - helped with the syntax for linking the spinner and rating bar (logic is my own)
 class SymptomsActivity : AppCompatActivity() {
 
     // Vital signs received from MeasureActivity

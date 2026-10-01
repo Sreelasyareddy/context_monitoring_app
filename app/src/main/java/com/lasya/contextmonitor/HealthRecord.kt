@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 // table: one row per check-up is heart rate + respiratory rate + 10 symptom ratings
-// written with help of claude syntax
+// Generative AI Used: Claude (Anthropic, September 2026) - helped with the Room syntax for the database (entity, DAO and database class; logic is my own)
 // reference used: https://developer.android.com/training/data-storage/room
 @Entity(tableName = "health_records")
 data class HealthRecord(

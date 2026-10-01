@@ -29,6 +29,7 @@ class MeasureActivity : AppCompatActivity() {
 
         // true on the emulator (its virtual accelerometer cannot sense chest motion, so the
         // course-provided CSV data is used), set to false on a real phone to use live sensor data
+        // Generative AI Used: Claude (Anthropic, September 2026) - helped with the syntax for the sensor listener and countdown (logic is my own)
         const val USE_SAMPLE_CSV = true
     }
 
